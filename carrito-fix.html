@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito Funcional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: #0f0f0f;
+            color: #fff;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: #111;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #00ff88;
+        }
+
+        .nav ul {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+        }
+
+        #carrito-link {
+            position: relative;
+        }
+
+        #contador-carrito {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff0055;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* CARRITO OVERLAY */
+        #carrito-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .carrito-content {
+            background: #1a1a1a;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #00ff88;
+        }
+
+        .carrito-content h2 {
+            color: #00ff88;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #lista-carrito {
+            min-height: 100px;
+            margin-bottom: 20px;
+        }
+
+        .carrito-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 8px;
+        }
+
+        #total-carrito {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #00ff88;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .carrito-botones {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .carrito-botones button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .carrito-botones button:first-child {
+            background: #ff0055;
+            color: white;
+        }
+
+        .carrito-botones button:last-child {
+            background: #00ff88;
+            color: #111;
+        }
+
+        /* PRODUCTOS */
+        .productos {
+            padding: 4rem 2rem;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .card img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .btn-card {
+            display: inline-block;
+            background: #00ff88;
+            color: #111;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 1rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* TOAST */
+        #toast-mensaje {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #00ff88;
+            color: #111;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">Urban<span>Sport</span></div>
+        <nav class="nav">
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="#" id="carrito-link">🛒 Carrito <span id="contador-carrito">0</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="productos">
+        <h2 style="text-align: center; color: #00ff88;">Productos de Prueba</h2>
+        <div class="cards">
+            <div class="card producto" data-nombre="Camiseta Deportiva" data-precio="120">
+                <img src="https://i.pinimg.com/736x/fc/24/84/fc2484e6ca0e7951307f9b58527f2f84.jpg" alt="Camiseta">
+                <h3>Camiseta Deportiva</h3>
+                <p>Bs 120</p>
+                <button class="btn-card agregar-carrito">Agregar al Carrito</button>
+            </div>
+            
+            <div class="card producto" data-nombre="Short Deportivo" data-precio="95">
+                <img src="https://i.pinimg.com/1200x/fa/dd/17/fadd17861af24e0b80ce402b3b9506a6.jpg" alt="Short">
+                <h3>Short Deportivo</h3>
+                <p>Bs 95</p>
+                <button class="btn-card agregar-carrito">Agregar al Carrito</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CARRITO OVERLAY -->
+    <div id="carrito-overlay">
+        <div class="carrito-content">
+            <h2>🛒 Tu Carrito de Compras</h2>
+            <div id="lista-carrito"></div>
+            <div id="total-carrito">Total: Bs 0.00</div>
+            <div class="carrito-botones">
+                <button onclick="vaciarCarrito()">Vaciar Carrito</button>
+                <button onclick="cerrarCarrito()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST MENSAJES -->
+    <div id="toast-mensaje"></div>
+
+    <script>
+        // CARRITO FUNCIONAL - SIMPLE Y EFECTIVO
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("✅ Página cargada");
+            actualizarContador();
+            
+            // Configurar carrito link
+            document.getElementById('carrito-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                abrirCarrito();
+            });
+            
+            // Configurar botones agregar
+            document.querySelectorAll('.agregar-carrito').forEach(boton => {
+                boton.addEventListener('click', function() {
+                    const card = this.closest('.producto');
+                    const nombre = card.getAttribute('data-nombre');
+                    const precio = parseFloat(card.getAttribute('data-precio'));
+                    agregarAlCarrito(nombre, precio);
+                });
+            });
+        });
+        
+        function agregarAlCarrito(nombre, precio) {
+            let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            
+            const existe = carrito.find(item => item.nombre === nombre);
+            if (existe) {
+                existe.cantidad += 1;
+            } else {
+                carrito.push({ nombre, precio, cantidad: 1 });
+            }
+            
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            actualizarContador();
+            mostrarMensaje('✅ Producto agregado');
+        }
+        
+        function actualizarContador() {
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const total = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            document.getElementById('contador-carrito').textContent = total;
+        }
+        
+        function abrirCarrito() {
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const lista = document.getElementById('lista-carrito');
+            const totalElem = document.getElementById('total-carrito');
+            
+            lista.innerHTML = '';
+            
+            if (carrito.length === 0) {
+                lista.innerHTML = '<p style="text-align: center; color: #888;">Carrito vacío</p>';
+                totalElem.textContent = 'Total: Bs 0.00';
+            } else {
+                let total = 0;
+                carrito.forEach((item, index) => {
+                    const itemTotal = item.precio * item.cantidad;
+                    total += itemTotal;
+                    
+                    const div = document.createElement('div');
+                    div.className = 'carrito-item';
+                    div.innerHTML = `
+                        <div>
+                            <strong>${item.nombre}</strong><br>
+                            <small>${item.cantidad} × Bs ${item.precio}</small>
+                        </div>
+                        <div>
+                            <strong style="color: #00ff88;">Bs ${itemTotal.toFixed(2)}</strong>
+                            <button onclick="eliminarItem(${index})" style="margin-left: 10px; background: #ff0055; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Eliminar</button>
+                        </div>
+                    `;
+                    lista.appendChild(div);
+                });
+                totalElem.textContent = `Total: Bs ${total.toFixed(2)}`;
+            }
+            
+            document.getElementById('carrito-overlay').style.display = 'flex';
+        }
+        
+        function eliminarItem(index) {
+            let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            carrito.splice(index, 1);
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            abrirCarrito();
+            actualizarContador();
+        }
+        
+        function vaciarCarrito() {
+            localStorage.removeItem('carrito');
+            abrirCarrito();
+            actualizarContador();
+            mostrarMensaje('🗑️ Carrito vaciado');
+        }
+        
+        function cerrarCarrito() {
+            document.getElementById('carrito-overlay').style.display = 'none';
+        }
+        
+        function mostrarMensaje(mensaje) {
+            const toast = document.getElementById('toast-mensaje');
+            toast.textContent = mensaje;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(30px)';
+            }, 2000);
+        }
+        
+        // Cerrar al hacer clic fuera
+        document.getElementById('carrito-overlay').addEventListener('click', function(e) {
+            if (e.target === this) cerrarCarrito();
+        });
+    </script>
+    <!-- CARRITO OVERLAY - PEGAR ANTES DEL </body> -->
+<div id="carrito-overlay">
+    <div class="carrito-content">
+        <h2>🛒 Tu Carrito de Compras</h2>
+        <div id="lista-carrito"></div>
+        <div id="total-carrito">Total: Bs 0.00</div>
+        <div class="carrito-botones">
+            <button onclick="vaciarCarrito()">Vaciar Carrito</button>
+            <button onclick="cerrarCarrito()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST MENSAJES -->
+<div id="toast-mensaje"></div>
+</body>
+</html>
